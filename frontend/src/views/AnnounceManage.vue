@@ -55,7 +55,7 @@
         <el-button type="primary" @click="openAdd" v-if="authStore.role >= 1">发布公告</el-button>
       </el-tab-pane>
       <el-tab-pane label="申诉" name="1">
-        <el-button type="primary" @click="openAdd" v-if="authStore.role === 0">发布申诉</el-button>
+        <el-button type="primary" @click="openAdd" v-if="authStore.role === 0 || authStore.role === 2">发布申诉</el-button>
       </el-tab-pane>
     </el-tabs>
     <el-table :data="list">

@@ -29,7 +29,13 @@ public class BorrowRecordResponse {
     /** 实际归还时间 */
     private LocalDateTime returnTime;
 
-    /** 0=借出中 1=已归还 2=逾期 */
+    /** 0=借出中 1=已归还 2=逾期已还 */
     private String statusText;
+
+    /** 副本ID（前端还书按钮使用） */
+    private Long bookCopyId;
+
+    /** 0=借出中 1=已归还 2=逾期已还 */
+    private Integer status;
 
 }

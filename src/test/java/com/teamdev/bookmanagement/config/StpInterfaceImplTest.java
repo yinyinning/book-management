@@ -27,6 +27,14 @@ class StpInterfaceImplTest {
     }
 
     @Test
+    void getRoleList_测试账号_返回admin和test() {
+        User user=User.builder().role(2).build();
+        when(userMapper.selectById(1L)).thenReturn(user);
+        List<String> roles=stpInterface.getRoleList(1L,null);
+        assertEquals(List.of("admin","test"),roles);
+    }
+
+    @Test
     void getRoleList_普通用户_返回user() {
         User user=User.builder().role(0).build();
         when(userMapper.selectById(1L)).thenReturn(user);

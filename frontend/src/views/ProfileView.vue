@@ -9,7 +9,7 @@
             <el-descriptions :column="1" border>
                 <el-descriptions-item label="用户名">{{ auth.username }}</el-descriptions-item>
                 <el-descriptions-item label="用户ID">{{ auth.id }}</el-descriptions-item>
-                <el-descriptions-item label="角色">{{ auth.role===0 ? '普通用户' : auth.role===1 ? '管理员' : '超级管理员' }}</el-descriptions-item>
+                <el-descriptions-item label="角色">{{ auth.role===0 ? '普通用户' : auth.role===1 ? '管理员' : '测试账号' }}</el-descriptions-item>
                 <el-descriptions-item label="邮箱">{{ auth.email || '无'}}</el-descriptions-item>
             </el-descriptions>
         </div>
