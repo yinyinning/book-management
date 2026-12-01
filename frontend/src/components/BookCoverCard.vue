@@ -23,8 +23,8 @@ function goDetail(){
 
 <style scoped>
 .book-cover {
-    width: 120px;
-    height: 50px;
+    width: 160px;
+    min-height: 50px;
     padding: 10px;
     border-radius: 5px;
     text-align: center;
@@ -40,9 +40,8 @@ function goDetail(){
 }
 .book-cover .author {
     margin-top: 6px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    word-break: break-word;
     font-size: 12px;
     color: rgba(255, 255, 255, 0.8);
     font-weight: bold;

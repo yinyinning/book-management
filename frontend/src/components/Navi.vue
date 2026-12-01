@@ -7,40 +7,48 @@
       </div>
       <el-menu class="menu" mode="horizontal" router :default-active="activeMenu">
         <el-menu-item index="/home">首页</el-menu-item>
-        <el-menu-item index="/stats" v-if="authStore.role>=1">统计图表</el-menu-item>
-        <el-menu-item index="/books">图书浏览</el-menu-item>
-        <el-menu-item index="/borrow">我的借阅</el-menu-item>
+        <el-menu-item index="/books" v-if="canUser">图书浏览</el-menu-item>
+        <el-menu-item index="/borrow" v-if="canUser">我的借阅</el-menu-item>
+        <el-menu-item index="/stats" v-if="canAdmin">统计图表</el-menu-item>
         <el-menu-item index="/announcement">通告管理</el-menu-item>
-        <el-sub-menu index="profile">
-          <template #title>个人中心</template>
-          <el-menu-item index="/profile">我的资料</el-menu-item>
-          <el-menu-item index="/profile/name">修改用户名</el-menu-item>
-          <el-menu-item index="/profile/password">修改密码</el-menu-item>
-          <el-menu-item index="/profile/email">{{ authStore.email===null ? '绑定邮箱' : '更改邮箱' }}</el-menu-item>
-        </el-sub-menu>
-        <el-sub-menu index="manage" v-if="authStore.role>=1">
+        <el-sub-menu index="manage" v-if="canAdmin">
           <template #title>管理</template>
-          <el-menu-item index="/users" v-if="authStore.role>=1">用户管理</el-menu-item>
-          <el-menu-item index="/book-manage" v-if="authStore.role>=1">图书管理</el-menu-item>
-          <el-menu-item index="/book-copy" v-if="authStore.role>=1">副本管理</el-menu-item>
-          <el-menu-item index="/book-type-manage" v-if="authStore.role>=1">分类管理</el-menu-item>
+          <el-menu-item index="/users">用户管理</el-menu-item>
+          <el-menu-item index="/borrow-manage">借阅管理</el-menu-item>
+          <el-menu-item index="/book-manage">图书管理</el-menu-item>
+          <el-menu-item index="/book-copy">副本管理</el-menu-item>
+          <el-menu-item index="/book-type-manage">分类管理</el-menu-item>
         </el-sub-menu>
       </el-menu>
-      <el-dropdown @command="handleCommand">
-        <el-avatar :src="authStore.avatar ?? undefined">{{ authStore.username.charAt(0) }}</el-avatar>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="logout">退出登录</el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
+      <div class="header-right">
+        <el-tag v-if="authStore.role === 2" type="warning" effect="dark" size="small">测试账号</el-tag>
+        <el-dropdown @command="handleCommand">
+          <el-avatar :src="authStore.avatar ?? undefined">{{ authStore.username.charAt(0) }}</el-avatar>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+        <el-dropdown @command="handleProfileCommand">
+          <span class="profile-link">个人中心<el-icon><ArrowDown /></el-icon></span>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="/profile">我的资料</el-dropdown-item>
+              <el-dropdown-item command="/profile/name">修改用户名</el-dropdown-item>
+              <el-dropdown-item command="/profile/password">修改密码</el-dropdown-item>
+              <el-dropdown-item command="/profile/email">{{ authStore.email===null ? '绑定邮箱' : '更改邮箱' }}</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
     </el-header>
 
     <el-main>
       <router-view />
     </el-main>
 
-    <el-footer style="text-align: center; padding: 20px 0;">
+    <el-footer class="footer">
       <span>© 2026 图书管理系统</span>
     </el-footer>
   </el-container>
@@ -51,12 +59,14 @@ import { useAuthStore } from '@/stores/auth'
 import { useRouter, useRoute } from 'vue-router'
 import { logout } from '@/services/user'
 import { computed } from 'vue'
-import { Reading } from '@element-plus/icons-vue'
+import { Reading, ArrowDown } from '@element-plus/icons-vue'
  
 const authStore = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 const activeMenu = computed(() => '/' + route.path.split('/')[1] || '')
+const canUser = computed(() => authStore.role === 0 || authStore.role === 2)
+const canAdmin = computed(() => authStore.role === 1 || authStore.role === 2)
 
 async function handleCommand(command: string) {
   if (command === 'logout') {
@@ -64,6 +74,10 @@ async function handleCommand(command: string) {
     authStore.logout()
     router.push('/login')
   }
+}
+
+function handleProfileCommand(command: string) {
+  router.push(command)
 }
 </script>
 
@@ -97,5 +111,24 @@ async function handleCommand(command: string) {
   .el-menu :deep(.el-sub-menu__title:hover),
   .el-menu :deep(.el-menu-item.is-active) {
     color: #fff;                            /* 悬停和当前项:纯白 */
+  }
+  .footer {
+    text-align: center;
+    padding: 16px 0;
+    background: #304156;
+    color: #dbe6f0;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .profile-link {
+    color: #dbe6f0;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .profile-link:hover {
+    color: #fff;
   }
 </style>

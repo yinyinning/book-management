@@ -89,7 +89,7 @@ export function resetUserPassword(id: number): Promise<boolean> {
   return request.put(`/user/help/password/${id}`)
 }
 
-//超级管理员新建管理员： POST /api/user/register/admin
+//测试账号新建管理员： POST /api/user/register/admin
 export function registerAdmin(username: string, password: string, captchaId: string, captchaCode: string): Promise<void> {
   return request.post('/user/register/admin', {username, password, captchaId, captchaCode})
 }

@@ -2,9 +2,10 @@
     import { ref, onMounted } from 'vue'
     import { searchBooks } from '@/services/book'
     import type { Book } from '@/models/book'
-    import { useRoute } from 'vue-router'
+    import { useRoute, useRouter } from 'vue-router'
 
     const route=useRoute()
+    const router=useRouter()
     const keyword = ref('')
     const pageNum = ref(1)
     const pageSize = ref(10)
@@ -46,10 +47,15 @@
     <!-- 图书列表 -->
     <el-table :data="books" border>
       <el-table-column prop="id" label="ID" width="80" />
-      <el-table-column prop="isbn" label="ISBN" />
-      <el-table-column prop="title" label="书名" />
-      <el-table-column prop="author" label="作者" />
-      <el-table-column prop="publisher" label="出版社" />
+      <el-table-column prop="isbn" label="ISBN" width="150" />
+      <el-table-column prop="title" label="书名" min-width="150" show-overflow-tooltip />
+      <el-table-column prop="author" label="作者" min-width="180" />
+      <el-table-column prop="publisher" label="出版社" min-width="120" show-overflow-tooltip />
+      <el-table-column label="操作" width="120">
+        <template #default="scope">
+          <el-button size="small" type="primary" @click="router.push(`/book/${scope.row.id}`)">详情/借阅</el-button>
+        </template>
+      </el-table-column>
     </el-table>
     <!-- 分页 -->
       <el-pagination

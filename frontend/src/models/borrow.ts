@@ -8,4 +8,6 @@ export interface BorrowRecord{
     dueTime:string
     returnTime:string
     statusText:string
+    bookCopyId:number
+    status:number
 }

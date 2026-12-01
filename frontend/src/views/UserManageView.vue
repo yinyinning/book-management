@@ -73,7 +73,7 @@ const menuY=ref(0)
 const currentRow=ref<UserResult | null>(null)
 
 function getRoleText(role: number){
-    return role===0?"普通用户":role===1?"普通管理员":"超级管理员"
+    return role===0?"普通用户":role===1?"管理员":"测试账号"
 }
 function getStatusText(status: number){
     return status===0?"禁用":"正常"

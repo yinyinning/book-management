@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
-const router= createRouter({
+const router = createRouter({
     history: createWebHistory(),
     routes: [
         {
@@ -19,26 +19,31 @@ const router= createRouter({
                     path: 'categories',
                     name: 'Categories',
                     component: () => import('@/views/CategoryView.vue'),
+                    meta: { roles: [0, 2] }, // 普通用户、测试账号
                 },
                 {
                     path: 'stats',
                     name: 'Stats',
                     component: () => import('@/views/StatsView.vue'),
+                    meta: { roles: [1, 2] }, // 管理员、测试账号
                 },
                 {
                     path: 'books',
                     name: 'Books',
                     component: () => import('@/views/BookView.vue'),
+                    meta: { roles: [0, 2] },
                 },
                 {
                     path: 'book/:id',
                     name: 'BookDetail',
                     component: () => import('@/views/BookDetailView.vue'),
+                    meta: { roles: [0, 2] },
                 },
                 {
                     path: 'borrow',
                     name: 'Borrow',
                     component: () => import('@/views/BorrowView.vue'),
+                    meta: { roles: [0, 2] },
                 },
                 {
                     path: 'profile',
@@ -69,21 +74,31 @@ const router= createRouter({
                     path: 'users',
                     name: 'Users',
                     component: () => import('@/views/UserManageView.vue'),
+                    meta: { roles: [1, 2] },
                 },
                 {
                     path: 'book-manage',
                     name: 'BookManage',
                     component: () => import('@/views/BookManage.vue'),
+                    meta: { roles: [1, 2] },
                 },
                 {
                     path: 'book-copy',
                     name: 'BookCopyManage',
                     component: () => import('@/views/BookCopyManage.vue'),
+                    meta: { roles: [1, 2] },
                 },
                 {
                     path: 'book-type-manage',
                     name: 'BookTypeManage',
                     component: () => import('@/views/BookTypeManageView.vue'),
+                    meta: { roles: [1, 2] },
+                },
+                {
+                    path: 'borrow-manage',
+                    name: 'BorrowManage',
+                    component: () => import('@/views/BorrowManageView.vue'),
+                    meta: { roles: [1, 2] },
                 },
                 {
                     path: 'announcement',
@@ -111,6 +126,10 @@ router.beforeEach((to) => {
     const authStore = useAuthStore()
     if (to.meta.requiresAuth && !authStore.token) {
         return '/login'
+    }
+    const roles = to.meta.roles as number[] | undefined
+    if (roles && !roles.includes(authStore.role)) {
+        return '/home'
     }
 })
 

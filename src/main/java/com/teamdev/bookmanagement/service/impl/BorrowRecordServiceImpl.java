@@ -31,7 +31,7 @@ public class BorrowRecordServiceImpl extends ServiceImpl<BorrowRecordMapper, Bor
     private final UserService userService;
     private final BookService bookService;
 
-    private static final String[] statusTextArray={"借出中","已归还","逾期"};
+    private static final String[] statusTextArray={"借出中","已归还","逾期已还"};
 
     public BorrowRecordServiceImpl(BookCopyService bookCopyService,UserService userService,BookService bookService) {
         this.bookCopyService = bookCopyService;
@@ -174,7 +174,7 @@ public class BorrowRecordServiceImpl extends ServiceImpl<BorrowRecordMapper, Bor
         return borrowRecordList.stream().map(b->{
             BookCopy bookCopy=bookCopyMap.get(b.getBookCopyId());
             String username=userNameMap.get(b.getUserId());
-            return BorrowRecordResponse.builder().borrowTime(b.getBorrowTime()).dueTime(b.getDueTime()).returnTime(b.getReturnTime()).barcode(bookCopy==null?"副本已删除":bookCopy.getBarcode()).title(bookCopy==null?"副本已删除":bookTitleMap.get(bookCopy.getBookId())).statusText(statusTextArray[b.getStatus()]).username(username==null?"用户已删除":username).id(b.getId()).build();
+            return BorrowRecordResponse.builder().borrowTime(b.getBorrowTime()).dueTime(b.getDueTime()).returnTime(b.getReturnTime()).barcode(bookCopy==null?"副本已删除":bookCopy.getBarcode()).title(bookCopy==null?"副本已删除":bookTitleMap.get(bookCopy.getBookId())).statusText(statusTextArray[b.getStatus()]).username(username==null?"用户已删除":username).id(b.getId()).bookCopyId(b.getBookCopyId()).status(b.getStatus()).build();
         }).toList();
     }
 

@@ -21,7 +21,7 @@ public class StpInterfaceImpl implements StpInterface {
             return List.of();
         }
         if (user.getRole()!=null&&user.getRole()==2){
-            return List.of("admin","super_admin");
+            return List.of("admin","test");
         }
         if (user.getRole()!=null&&user.getRole()==1){
             return List.of("admin");

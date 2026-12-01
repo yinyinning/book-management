@@ -3,7 +3,6 @@ package com.teamdev.bookmanagement.service.impl;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.RandomUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -15,9 +14,7 @@ import com.teamdev.bookmanagement.dto.request.*;
 import com.teamdev.bookmanagement.dto.response.LoginResponse;
 import com.teamdev.bookmanagement.dto.response.UserResponse;
 import com.teamdev.bookmanagement.dto.response.UserStatsResponse;
-import com.teamdev.bookmanagement.entity.SuperAdminTransfer;
 import com.teamdev.bookmanagement.entity.User;
-import com.teamdev.bookmanagement.mapper.SuperAdminTransferMapper;
 import com.teamdev.bookmanagement.mapper.UserMapper;
 import com.teamdev.bookmanagement.service.MailService;
 import com.teamdev.bookmanagement.service.UserService;
@@ -55,7 +52,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     private String resetUserPassword;
     private final BCryptPasswordEncoder passwordEncoder;
     private final StringRedisTemplate stringRedisTemplate;
-    private final SuperAdminTransferMapper superAdminTransferMapper;
     private final MailService mailService;
     private final UserMapper userMapper;
     private static final int MAX_FAIL_COUNT=5;
@@ -64,7 +60,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public void register(RegisterRequest registerRequest,int role) {
         if(role==2){
-            throw new BusinessException(403,"无创建超级管理员的权限");
+            throw new BusinessException(403,"无创建测试账号的权限");
         }
         String captchaKey= CacheKeys.CAPTCHA_PREFIX+registerRequest.getCaptchaId();
         String captchaCode=stringRedisTemplate.opsForValue().get(captchaKey);
@@ -258,52 +254,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
-    public Boolean updateUserRole(Long id, UpdateUserRoleRequest request){
-        User user=lambdaQuery().eq(User::getId,id).one();
-        if (user==null){
-            throw new BusinessException(404,"用户不存在");
-        }
-        if (id==StpUtil.getLoginIdAsLong()){
-            throw new BusinessException(400,"管理员不能操作自己");
-        }
-        // role=2 表示发起超级管理员转让,不是立即改角色
-        if (request.getRole()==2){
-            // 禁止重复发起:已存在待生效(status=0)的转让时拒绝
-            Long pendingCount = superAdminTransferMapper.selectCount(
-                    new LambdaQueryWrapper<SuperAdminTransfer>().eq(SuperAdminTransfer::getStatus, 0)
-            );
-            if (pendingCount!=null && pendingCount>0){
-                throw new BusinessException(400,"已有待生效的转让,禁止重复发起");
-            }
-            // 插入一条待生效的转让记录,1 天后由定时任务执行
-            SuperAdminTransfer transfer=new SuperAdminTransfer();
-            transfer.setFromUserId(StpUtil.getLoginIdAsLong());
-            transfer.setToUserId(id);
-            transfer.setStatus(0);
-            transfer.setExpireTime(LocalDateTime.now().plusDays(1));
-            superAdminTransferMapper.insert(transfer);
-            return true;
-        }
-        // role=0/1:立即生效
-        return update(new LambdaUpdateWrapper<User>().set(User::getRole,request.getRole()).eq(User::getId,id));
-    }
-
-    @Override
-    public Boolean cancelTransfer(){
-        SuperAdminTransfer transfer = superAdminTransferMapper.selectOne(
-                new LambdaQueryWrapper<SuperAdminTransfer>()
-                        .eq(SuperAdminTransfer::getFromUserId, StpUtil.getLoginIdAsLong())
-                        .eq(SuperAdminTransfer::getStatus, 0)
-        );
-        if (transfer==null){
-            throw new BusinessException(400,"没有待生效的转让");
-        }
-        transfer.setStatus(2);
-        superAdminTransferMapper.updateById(transfer);
-        return true;
-    }
-
-    @Override
     public Boolean sendResetCode(SendEmailCodeRequest sendEmailCodeRequest){
         String captchaKey=CacheKeys.CAPTCHA_PREFIX+sendEmailCodeRequest.getCaptchaId();
         String captchaCode=stringRedisTemplate.opsForValue().get(captchaKey);
@@ -398,11 +348,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         long total=count();
         long user=lambdaQuery().eq(User::getRole,0).count();
         long admin=lambdaQuery().eq(User::getRole,1).count();
-        long superAdmin=lambdaQuery().eq(User::getRole,2).count();
+        long testAccount=lambdaQuery().eq(User::getRole,2).count();
         List<StatItem> roleStatsList=new ArrayList<>(List.of(
                 StatItem.builder().name("普通用户").value(user).build(),
                 StatItem.builder().name("管理员").value(admin).build(),
-                StatItem.builder().name("超级管理员").value(superAdmin).build()
+                StatItem.builder().name("测试账号").value(testAccount).build()
         ));
         long able=lambdaQuery().eq(User::getStatus,1).count();
         long freeze=lambdaQuery().eq(User::getStatus,0).count();

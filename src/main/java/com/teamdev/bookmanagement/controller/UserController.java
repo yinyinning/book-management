@@ -87,9 +87,9 @@ public class UserController {
         return Result.success();
     }
 
-    /** 超级管理员注册普通管理员: POST /api/user/register/admin */
+    /** 测试账号注册普通管理员: POST /api/user/register/admin */
     @PostMapping("/register/admin")
-    @SaCheckRole("super_admin")
+    @SaCheckRole("test")
     public Result<Void> registerAdmin(@RequestBody @Valid RegisterRequest registerRequest){
         userService.register(registerRequest,1);
         return Result.success();
@@ -136,20 +136,6 @@ public class UserController {
     @PostMapping("/binding/email")
     public Result<Boolean> bindingEmailByEmail(@RequestBody @Valid EmailBindingRequest emailBindingRequest){
         return Result.success(userService.bindingEmailByEmail(emailBindingRequest));
-    }
-
-    /** 管理员提拔: PUT /api/user/{id}/role */
-    @PutMapping("/{id}/role")
-    @SaCheckRole("super_admin")
-    public Result<Boolean> updateUserRole(@PathVariable Long id, @RequestBody @Valid UpdateUserRoleRequest updateUserRoleRequest){
-        return Result.success(userService.updateUserRole(id,updateUserRoleRequest));
-    }
-
-    /** 取消超级管理员转让: POST /api/user/transfer/cancel */
-    @PostMapping("/transfer/cancel")
-    @SaCheckRole("super_admin")
-    public Result<Boolean> cancelTransfer(){
-        return Result.success(userService.cancelTransfer());
     }
 
     /** 获取用户统计数据（总用户数，角色分组，状态分组，往前一月注册趋势）: GET /api/user/stats */
