@@ -13,6 +13,9 @@
             <el-form-item>
               <el-input v-model="password" type="password" show-password placeholder="请输入密码" />
             </el-form-item>
+            <el-form-item v-if="mode==='login' && loginMode==='userLogin'">
+              <el-button link type="primary" class="fill-test-btn" @click="fillTestAccount">填入测试账号 admin</el-button>
+            </el-form-item>
             <el-form-item>
               <div class="captcha-row">
                 <el-input v-model="captchaCode" placeholder="请输入验证码" />
@@ -107,6 +110,11 @@ async function refreshCaptcha() {
   captchaCode.value = ''
 }
 
+function fillTestAccount() {
+  username.value = 'admin'
+  password.value = '123456'
+}
+
 async function sendCode() {
   try{
     await sendBindingCode(captchaId.value, captchaCode.value, email.value)
@@ -176,6 +184,9 @@ onUnmounted(()=>{
 }
 .auth-card .el-button {
   width: 100%;
+}
+.auth-card .fill-test-btn {
+  width: auto;
 }
 .captcha-row {
   display: flex;

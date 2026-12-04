@@ -35,9 +35,11 @@ import { ArrowLeft } from '@element-plus/icons-vue';
 import { useRouter } from 'vue-router';
 import { onMounted, onUnmounted, ref } from 'vue';
 import { bindingEmailByEmail, getCaptcha, sendBindingCode } from '@/services/user';
+import { useAuthStore } from '@/stores/auth';
 import { ElMessage } from 'element-plus';
 
 const router=useRouter()
+const auth=useAuthStore()
 const email=ref<string | null>(null)
 const captchaId=ref('')
 const captchaCode=ref('')
@@ -67,6 +69,7 @@ async function sendCode() {
 async function onSubmit() {
     try{
         await bindingEmailByEmail(email.value, emailCode.value)
+        auth.email = email.value
         ElMessage.success('绑定成功')
         router.push('/profile')
     }catch{

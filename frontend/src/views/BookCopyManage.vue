@@ -14,8 +14,20 @@
     // 新增表单的两个字段
     const form = ref({
       bookId:0,
-      barcode: ''
+      barcode: '',
+      status: 0
     })
+
+    // 副本状态码 → 中文（0=在馆，1=借出，2=损坏）
+    function statusText(status: number): string {
+      const map: Record<number, string> = { 0: '在馆', 1: '借出', 2: '损坏' }
+      return map[status] ?? '未知'
+    }
+    // 副本状态码 → 颜色
+    function statusColor(status: number): string {
+      const map: Record<number, string> = { 0: '#67c23a', 1: '#e6a23c', 2: '#f56c6c' }
+      return map[status] ?? '#909399'
+    }
 
     // 加载数据：调用后端接口，把结果存进 bookCopies
     async function load() {
@@ -24,13 +36,13 @@
 
     // 打开新增对话框：先清空表单，再显示
     function openAdd() {
-      form.value = { bookId:0,barcode: '' }
+      form.value = { bookId:0,barcode: '', status: 0 }
       dialogVisible.value = true
       editId.value = null
     }
 
     function openEdit(book:BookCopy) {
-      form.value = { bookId: book.bookId, barcode: book.barcode }
+      form.value = { bookId: book.bookId, barcode: book.barcode, status: book.status }
       dialogVisible.value = true
       editId.value = book.id
     }
@@ -38,15 +50,14 @@
     // 提交新增：调 addBookCopy，成功后提示、关对话框、刷新列表
     async function submitAdd() {
       if(editId.value === null){
-      await addBookCopy(form.value)
-      ElMessage.success('新增成功')
-      dialogVisible.value = false
-      await load()}
-      else{await updateBookCopy({ id: editId.value,...form.value})
+        await addBookCopy({ bookId: form.value.bookId, barcode: form.value.barcode })
+        ElMessage.success('新增成功')
+      } else {
+        await updateBookCopy({ id: editId.value, bookId: form.value.bookId, barcode: form.value.barcode, status: form.value.status })
         ElMessage.success('更新成功')
-        dialogVisible.value = false
-        await load()
-    }
+      }
+      dialogVisible.value = false
+      await load()
     }
 
     async function remove(book: BookCopy) {
@@ -65,6 +76,21 @@
       }
 
     // 页面一加载完就执行 load
+    async function markDamaged(book: BookCopy) {
+      try {
+        await ElMessageBox.confirm(`确认将副本 ${book.barcode} 标记为「损坏」吗？`, '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        })
+        await updateBookCopy({ id: book.id, status: 2 })
+        ElMessage.success('已标记为损坏')
+        await load()
+      } catch {
+        // 用户取消，不处理
+      }
+    }
+
     onMounted(load)
   </script>
 
@@ -79,10 +105,15 @@
         <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="bookId" label="BOOKID" width="80" />
       <el-table-column prop="barcode" label="条码" />
-      <el-table-column prop="status" label="状态" />
+      <el-table-column label="状态">
+        <template #default="scope">
+          <span :style="{ color: statusColor(scope.row.status) }">{{ statusText(scope.row.status) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" >  
       <template #default="scope">
         <el-button type="primary" @click="openEdit(scope.row)">编辑</el-button>
+        <el-button type="warning" v-if="scope.row.status !== 2" @click="markDamaged(scope.row)">标记损坏</el-button>
         <el-button type="danger" @click="remove(scope.row)">删除</el-button>
       </template>
     </el-table-column>
@@ -96,6 +127,13 @@
         </el-form-item>
         <el-form-item label="条码">
           <el-input v-model="form.barcode" />
+        </el-form-item>
+        <el-form-item label="状态" v-if="editId !== null">
+          <el-select v-model="form.status">
+            <el-option label="在馆" :value="0" />
+            <el-option label="借出" :value="1" />
+            <el-option label="损坏" :value="2" />
+          </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
