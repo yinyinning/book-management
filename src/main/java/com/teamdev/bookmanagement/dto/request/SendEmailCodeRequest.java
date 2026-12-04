@@ -8,7 +8,7 @@ import lombok.Data;
 public class SendEmailCodeRequest {
     @NotBlank(message = "验证码标识不能为空")
     private String captchaId;
-    @NotBlank(message = "验证码不能为空")
+    @NotBlank(message = "请输入图形验证码")
     private String captchaCode;
     @NotBlank(message = "邮箱不能为空")
     @Email(message = "邮箱格式不正确")

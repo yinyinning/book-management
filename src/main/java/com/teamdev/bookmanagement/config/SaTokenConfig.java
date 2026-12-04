@@ -18,7 +18,20 @@ public class SaTokenConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry){
-        registry.addInterceptor(new SaInterceptor(handle-> checkLoginAndStatus())).addPathPatterns("/**").excludePathPatterns("/api/user/login","/api/user/email/login","/api/user/register","/api/captcha","/api/user/password/send/email-code","/api/user/password/reset","/api/user/binding/send/email-code");
+        // 只拦截 /api/**（接口）。前后端打成一个 jar 后，前端页面(/, /login, /home 等)
+        // 和静态文件(/assets/** 等)都由本后端托管，若用 "/**" 会把页面也拦成 401 导致白屏。
+        registry.addInterceptor(new SaInterceptor(handle-> checkLoginAndStatus()))
+                .addPathPatterns("/api/**")
+                .excludePathPatterns(
+                        "/api/ping",
+                        "/api/user/login",
+                        "/api/user/email/login",
+                        "/api/user/register",
+                        "/api/captcha",
+                        "/api/user/password/send/email-code",
+                        "/api/user/password/reset",
+                        "/api/user/binding/send/email-code"
+                );
     }
     private void checkLoginAndStatus(){
         StpUtil.checkLogin();
