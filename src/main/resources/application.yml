@@ -1,11 +1,34 @@
+server:
+  port: 22223
+
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     # allowPublicKeyRetrieval=true 是 MySQL 8 用 caching_sha2_password 时必需的
-    url: jdbc:mysql://localhost:3306/book_management?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    # 密码从环境变量 DB_PASSWORD 读取，不写死在仓库里
-    password: ${DB_PASSWORD}
+    url: jdbc:mysql://202.194.14.120:3306/java_2_08?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: java_2_08
+    password: "JavaP208@"
+  data:
+    redis:
+      host: 202.194.14.120
+      port: 6379
+      database: 0
+      password: teach2026
+  mail:
+    host: smtp.qq.com
+    port: 465
+    username: zhuyinning7892@qq.com
+    password: ihqfwbrshknfceba
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+  servlet:
+    multipart:
+      max-file-size: 4MB
+      max-request-size: 4MB
 
 mybatis-plus:
   configuration:
@@ -17,3 +40,9 @@ mybatis-plus:
     db-config:
       # 主键自增,对应数据库 AUTO_INCREMENT
       id-type: auto
+
+app:
+  admin:
+    username: admin
+    # 管理员重置密码后的默认密码（不再读环境变量）
+    user_password: "123456"

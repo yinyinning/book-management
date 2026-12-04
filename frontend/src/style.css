@@ -1,0 +1,74 @@
+/* ==========================================================================
+   全局主题：深蓝风格，与顶部导航栏 #304156 保持一致
+   ========================================================================== */
+
+:root {
+  /* 主色（深蓝），同时覆盖 Element Plus 的按钮/链接/高亮色 */
+  --el-color-primary: #2563eb;
+  --el-color-primary-light-3: #6692f1;
+  --el-color-primary-light-5: #92b1f5;
+  --el-color-primary-light-7: #bed0f9;
+  --el-color-primary-light-8: #d3e0fb;
+  --el-color-primary-light-9: #e9effd;
+  --el-color-primary-dark-2: #1e4fbc;
+
+  /* 页面与组件通用变量 */
+  --app-header-bg: #304156;
+  --app-header-text: #dbe6f0;
+  --page-bg: #f5f7fa;
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --radius: 8px;
+
+  font-family: system-ui, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Roboto, sans-serif;
+  color: #303133;
+  background: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: #303133;
+}
+
+#app {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 内容区统一留白 */
+.el-main {
+  padding: 24px;
+}
+
+/* Element Plus 组件统一风格：圆角 + 轻阴影 */
+.el-card,
+.el-table {
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+}
+
+.el-button {
+  border-radius: 6px;
+}
+
+.el-dialog {
+  border-radius: 10px;
+}
+
+.el-tag {
+  border-radius: 6px;
+}
