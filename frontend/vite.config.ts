@@ -28,15 +28,15 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:22223',
         changeOrigin: true,
       },
       '/avatar': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:22223',
         changeOrigin: true,
       },
       '/preset-avatar': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:22223',
         changeOrigin: true,
       }
     },
