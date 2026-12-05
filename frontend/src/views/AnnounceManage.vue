@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { ref, onMounted } from 'vue'
-  import { ElMessage, ElMessageBox } from 'element-plus'
   import { listAnnouncements, addAnnouncement, deleteAnnouncement } from '@/services/announcement'
   import type { Announcement } from '@/models/announcement'
   import { useAuthStore } from '@/stores/auth'
@@ -66,7 +65,7 @@
 
       <el-table-column prop="publishTime" label="发布时间"/>
       <el-table-column label="操作" #default="scope">
-        <el-button type="danger" @click="remove(scope.row)" v-if="authStore.role >= 1">删除</el-button>
+        <el-button type="danger" @click="remove(scope.row as Announcement)" v-if="authStore.role >= 1">删除</el-button>
       </el-table-column>
     </el-table>
     <el-dialog v-model="dialogVisible" title="发布公告">

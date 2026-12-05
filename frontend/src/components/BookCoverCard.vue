@@ -29,6 +29,11 @@ function goDetail(){
     border-radius: 5px;
     text-align: center;
     cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.book-cover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
 }
 .book-cover .title {
     white-space: nowrap;

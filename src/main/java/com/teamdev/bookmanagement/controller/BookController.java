@@ -40,6 +40,12 @@ public class BookController {
         return Result.success(bookService.listHotBooks(limit));
     }
 
+    /** 查询最新图书:GET /api/book/latest/{limit} */
+    @GetMapping("/latest/{limit}")
+    public Result<List<BookResponse>> listLatestBooks(@PathVariable Integer limit){
+        return Result.success(bookService.listLatestBooks(limit));
+    }
+
     /** 模糊分页查书:GET /api/book/search */
     @GetMapping("/search")
     public Result<PageResponse<BookResponse>> search(@RequestParam String keyword,@RequestParam(defaultValue = "1") Integer pageNum,@RequestParam(defaultValue = "10") Integer pageSize){

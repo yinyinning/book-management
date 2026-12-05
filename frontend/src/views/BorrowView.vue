@@ -2,7 +2,6 @@
 import { ref, onMounted } from 'vue'
 import { listMyRecord, returnBook } from '@/services/borrow'
 import type { BorrowRecord } from '@/models/borrow'
-import { ElMessage, ElMessageBox } from 'element-plus'
 
 const records = ref<BorrowRecord[]>([])
 
@@ -34,7 +33,7 @@ onMounted(load)
     <el-table-column prop="statusText" label="状态" />
     <el-table-column label="操作" width="120">
       <template #default="scope">
-        <el-button v-if="scope.row.status === 0" size="small" type="warning" @click="doReturn(scope.row)">还书</el-button>
+        <el-button v-if="scope.row.status === 0" size="small" type="warning" @click="doReturn(scope.row as BorrowRecord)">还书</el-button>
       </template>
     </el-table-column>
   </el-table>

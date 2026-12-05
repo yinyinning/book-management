@@ -36,7 +36,6 @@ import { useRouter } from 'vue-router';
 import { onMounted, onUnmounted, ref } from 'vue';
 import { bindingEmailByEmail, getCaptcha, sendBindingCode } from '@/services/user';
 import { useAuthStore } from '@/stores/auth';
-import { ElMessage } from 'element-plus';
 
 const router=useRouter()
 const auth=useAuthStore()

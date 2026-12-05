@@ -1,6 +1,5 @@
 <script setup lang="ts">
     import { ref, onMounted } from 'vue'
-    import { ElMessage,ElMessageBox } from 'element-plus'
     import { listBooks, addBook,updateBook,deleteBook, getAllTypes, addBookTypes, resetBookTypes } from '@/services/book'
     import { type BookType, type Book } from '@/models/book'
     import { Plus } from '@element-plus/icons-vue'
@@ -133,7 +132,7 @@
 
   <template>
     <!-- 顶部：新增按钮 -->
-    <div style="margin-bottom: 16px">
+    <div class="list-toolbar">
       <el-button type="primary" @click="openAdd">新增图书</el-button>
     </div>
 
@@ -147,10 +146,10 @@
       <el-table-column label="操作" width="280">  
         <template #default="scope">
           <el-space>
-            <el-button @click="openTypeDialog(scope.row)">增加分类</el-button>
-            <el-button type="primary" @click="openEdit(scope.row)">编辑</el-button>
-            <el-button type="danger" @click="remove(scope.row)">删除</el-button>
-            <el-button :icon="Plus" circle title="新增副本" @click="openAddCopy(scope.row)" />
+            <el-button @click="openTypeDialog(scope.row as Book)">增加分类</el-button>
+            <el-button type="primary" @click="openEdit(scope.row as Book)">编辑</el-button>
+            <el-button type="danger" @click="remove(scope.row as Book)">删除</el-button>
+            <el-button :icon="Plus" circle title="新增副本" @click="openAddCopy(scope.row as Book)" />
           </el-space>
         </template>
       </el-table-column>

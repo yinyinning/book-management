@@ -40,8 +40,8 @@
 
   <template>
 <!-- 搜索框 -->
- <div style="margin-bottom: 12px">
-<el-input v-model="keyword" placeholder="请输入书名/作者/ISBN" style="width: 300px"clearable @keyup.enter="doSearch" />
+ <div class="list-toolbar">
+<el-input v-model="keyword" placeholder="请输入书名/作者/ISBN" style="width: 300px" clearable @keyup.enter="doSearch" />
 <el-button type="primary" @click="doSearch">搜索</el-button>
  </div>
     <!-- 图书列表 -->

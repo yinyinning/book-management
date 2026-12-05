@@ -38,7 +38,6 @@ import { getById } from '@/services/book';
 import { listByBookId } from '@/services/bookCopy';
 import { borrow, countMyBorrowing, listMyBookId } from '@/services/borrow';
 import { ArrowLeft } from '@element-plus/icons-vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 

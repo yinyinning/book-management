@@ -36,7 +36,6 @@
 <script setup lang="ts">
 import { getCaptcha, resetPasswordByEmail, sendResetCode } from '@/services/user';
 import { ArrowLeft } from '@element-plus/icons-vue';
-import { ElMessage } from 'element-plus';
 import { onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 

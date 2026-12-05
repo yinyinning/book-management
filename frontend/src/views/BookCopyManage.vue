@@ -1,6 +1,5 @@
 <script setup lang="ts">
     import { ref, onMounted } from 'vue'
-    import { ElMessage,ElMessageBox } from 'element-plus'
     import { listBookCopies, addBookCopy, updateBookCopy, deleteBookCopy } from '@/services/bookCopy'
     import type { BookCopy } from '@/models/bookCopy'
 
@@ -96,7 +95,7 @@
 
   <template>
     <!-- 顶部：新增按钮 -->
-    <div style="margin-bottom: 16px">
+    <div class="list-toolbar">
       <el-button type="primary" @click="openAdd">新增图书副本</el-button>
     </div>
 
@@ -112,9 +111,9 @@
       </el-table-column>
       <el-table-column label="操作" >  
       <template #default="scope">
-        <el-button type="primary" @click="openEdit(scope.row)">编辑</el-button>
-        <el-button type="warning" v-if="scope.row.status !== 2" @click="markDamaged(scope.row)">标记损坏</el-button>
-        <el-button type="danger" @click="remove(scope.row)">删除</el-button>
+        <el-button type="primary" @click="openEdit(scope.row as BookCopy)">编辑</el-button>
+        <el-button type="warning" v-if="scope.row.status !== 2" @click="markDamaged(scope.row as BookCopy)">标记损坏</el-button>
+        <el-button type="danger" @click="remove(scope.row as BookCopy)">删除</el-button>
       </template>
     </el-table-column>
     </el-table>

@@ -27,7 +27,6 @@
 <script setup lang="ts">
 import { logout } from '@/services/user'
 import { useAuthStore } from '@/stores/auth'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
 
 const auth = useAuthStore()
