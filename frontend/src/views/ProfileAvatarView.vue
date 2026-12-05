@@ -16,7 +16,6 @@
 import { updateAvatar, uploadAvatar } from '@/services/user';
 import { useAuthStore } from '@/stores/auth';
 import { ArrowLeft } from '@element-plus/icons-vue';
-import { ElMessage } from 'element-plus';
 import { useRouter } from 'vue-router';
 
 const auth=useAuthStore()

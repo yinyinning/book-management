@@ -151,6 +151,13 @@ public class BookServiceImpl extends ServiceImpl<BookMapper, Book> implements Bo
     }
 
     @Override
+    public List<BookResponse> listLatestBooks(Integer limit){
+        // 按 id 倒序取前 limit 本（id 越大越新），searchCount=false 跳过不必要的 count 查询
+        List<Book> latestBooks = lambdaQuery().orderByDesc(Book::getId).page(new Page<>(1, limit, false)).getRecords();
+        return toResponse(latestBooks);
+    }
+
+    @Override
     public Long addBook(AddBookRequest addBookRequest){
         if (lambdaQuery().eq(Book::getIsbn,addBookRequest.getIsbn()).exists()){
             throw new BusinessException(400,"ISBN已存在");

@@ -72,3 +72,8 @@ body {
 .el-tag {
   border-radius: 6px;
 }
+
+/* 列表/管理页顶部工具条统一间距 */
+.list-toolbar {
+  margin-bottom: 16px;
+}

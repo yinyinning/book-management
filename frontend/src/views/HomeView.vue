@@ -1,7 +1,7 @@
 <template>
     <div class="home-container">
         <div class="top-row">
-            <el-input v-model="search" placeholder="搜索" @keyup.enter="onSearch" />
+            <el-input v-model="search" placeholder="搜索" class="search-input" @keyup.enter="onSearch" />
             <el-button :disabled="!search" @click="onSearch">确认</el-button>
             <div class="category-button" @click="goCategories">
                 <div></div>
@@ -39,9 +39,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import type { Book } from '@/models/book';
-import { listBooks, listHotBooks } from '@/services/book';
+import { listLatestBooks, listHotBooks } from '@/services/book';
 import { listAnnouncements } from '@/services/announcement';
 import type { Announcement } from '@/models/announcement';
 import BookCoverCard from '@/components/BookCoverCard.vue';
@@ -50,9 +50,8 @@ import { useRouter } from 'vue-router';
 const limit=10
 const router=useRouter()
 const search=ref('')
-const bookList=ref<Book[]>([])
 const latestAnnouncementList=ref<Announcement[]>([])
-const newestBookList=computed(()=>bookList.value.slice(-limit).reverse())
+const newestBookList=ref<Book[]>([])
 const hotestBookList=ref<Book[]>([])
 
 function onSearch(){
@@ -63,7 +62,7 @@ function goCategories(){
 }
 
 async function fetch(){
-    bookList.value=await listBooks()
+    newestBookList.value=await listLatestBooks(limit)
     hotestBookList.value=await listHotBooks(limit)
     latestAnnouncementList.value=(await listAnnouncements(0)).slice(0,3)
 }
@@ -102,6 +101,9 @@ onMounted(()=>{
     display: flex;
     align-items: center;
     gap:10px;
+}
+.search-input {
+    width: 300px;
 }
 .body-container {
     display: flex;

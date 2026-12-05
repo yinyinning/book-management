@@ -4,7 +4,6 @@ import { listAllRecord, listUserRecord, helpReturn } from '@/services/borrow'
 import type { BorrowRecord } from '@/models/borrow'
 import { listUsers } from '@/services/user'
 import type { UserResult } from '@/services/user'
-import { ElMessage, ElMessageBox } from 'element-plus'
 
 const records = ref<BorrowRecord[]>([])
 const users = ref<UserResult[]>([])
@@ -56,7 +55,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div style="margin-bottom: 16px">
+  <div class="list-toolbar">
     <el-button type="primary" @click="loadAllRecords">查所有记录</el-button>
     <el-select v-model="selectedUserId" placeholder="选择用户" filterable clearable style="width: 200px" @change="onUserSelect">
       <el-option v-for="u in users" :key="u.id" :label="u.username" :value="u.id" />
@@ -74,7 +73,7 @@ onMounted(() => {
     <el-table-column prop="statusText" label="状态" />
     <el-table-column label="操作">
       <template #default="scope">
-        <el-button v-if="scope.row.status === 0" type="warning" size="small" @click="doHelpReturn(scope.row)">帮助还书</el-button>
+        <el-button v-if="scope.row.status === 0" type="warning" size="small" @click="doHelpReturn(scope.row as BorrowRecord)">帮助还书</el-button>
       </template>
     </el-table-column>
   </el-table>

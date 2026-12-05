@@ -24,7 +24,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 import { updatePassword } from '@/services/user'
 import { ArrowLeft } from '@element-plus/icons-vue'

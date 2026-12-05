@@ -9,8 +9,8 @@
                 <el-table-column prop="name" label="类型名称" />
                 <el-table-column label="操作">
                     <template #default="scope">
-                        <el-button type="primary" @click="updateType(scope.row)">更改名称</el-button>
-                        <el-button type="danger" @click="deleteType(scope.row)">删除</el-button>
+                        <el-button type="primary" @click="updateType(scope.row as BookType)">更改名称</el-button>
+                        <el-button type="danger" @click="deleteType(scope.row as BookType)">删除</el-button>
                     </template>
                 </el-table-column>
             </el-table>
@@ -52,7 +52,6 @@
 <script lang="ts" setup>
 import type { BookType } from '@/models/book';
 import { addBookType, deleteBookType, getAllTypes, updateBookType } from '@/services/book';
-import { ElMessage, ElMessageBox } from 'element-plus';
 import { onMounted, onUnmounted, ref } from 'vue';
 
 const addDialogVisible=ref(false)

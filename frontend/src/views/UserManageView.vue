@@ -19,9 +19,9 @@
         <el-table-column prop="updateTime" label="更新时间"/>
         <el-table-column label="操作" width="240px">
             <template #default="scope">
-                <el-button size="small" @click="resetPassword(scope.row)">重置密码</el-button>
-                <el-button size="small" @click="toggleStatus(scope.row)" :type="scope.row.status===1? 'warning' : 'success'">{{ scope.row.status===1? '禁用' : '启用' }}</el-button>
-                <el-button size="small" @click="removeUser(scope.row)" type="danger">删除</el-button>
+                <el-button size="small" @click="resetPassword(scope.row as UserResult)">重置密码</el-button>
+                <el-button size="small" @click="toggleStatus(scope.row as UserResult)" :type="scope.row.status===1? 'warning' : 'success'">{{ scope.row.status===1? '禁用' : '启用' }}</el-button>
+                <el-button size="small" @click="removeUser(scope.row as UserResult)" type="danger">删除</el-button>
             </template>
         </el-table-column>
     </el-table>
@@ -55,7 +55,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import { listUsers, deleteUserById, updateUserStatus, type UserResult, getCaptcha, register, registerAdmin, resetUserPassword } from '@/services/user'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 
 const users=ref<UserResult[]>([])
