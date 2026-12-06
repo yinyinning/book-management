@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.teamdev.bookmanagement.common.BusinessException;
+import com.teamdev.bookmanagement.dto.request.AddBookCopiesBatchRequest;
 import com.teamdev.bookmanagement.dto.request.AddBookCopyRequest;
 import com.teamdev.bookmanagement.dto.request.UpdateBookCopyRequest;
 import com.teamdev.bookmanagement.entity.Book;
@@ -16,6 +17,8 @@ import com.teamdev.bookmanagement.service.BookService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -33,6 +36,35 @@ public class BookCopyServiceImpl extends ServiceImpl<BookCopyMapper, BookCopy> i
         }
         boolean success=save(BookCopy.builder().bookId(addBookCopyRequest.getBookId()).barcode(addBookCopyRequest.getBarcode()).status(0).build());
         log.info("管理员[{}]增加图书《{}》(ISBN:{})的副本(BARCODE:{}){}", StpUtil.getLoginIdAsLong(),book.getTitle(),book.getIsbn(),addBookCopyRequest.getBarcode(),success?"成功":"失败");
+        return success;
+    }
+
+    @Override
+    @Transactional
+    public Boolean addBookCopiesBatch(AddBookCopiesBatchRequest request){
+        Book book = bookService.getOptById(request.getBookId()).orElseThrow(()->new BusinessException(404,"图书不存在"));
+        int quantity = request.getQuantity()==null ? 1 : request.getQuantity();
+        String prefix = book.getIsbn() + "-";
+        // 找该书已有条码的最大序号，新条码从其后继续
+        int maxSeq = 0;
+        for (BookCopy c : lambdaQuery().eq(BookCopy::getBookId, book.getId()).list()){
+            String b = c.getBarcode();
+            if (b != null && b.startsWith(prefix)){
+                try {
+                    maxSeq = Math.max(maxSeq, Integer.parseInt(b.substring(prefix.length())));
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+        List<BookCopy> copies = new ArrayList<>();
+        for (int i=1; i<=quantity; i++){
+            copies.add(BookCopy.builder().bookId(book.getId()).barcode(prefix + String.format("%03d", maxSeq+i)).status(0).build());
+        }
+        List<String> barcodeList = copies.stream().map(BookCopy::getBarcode).toList();
+        if (lambdaQuery().in(BookCopy::getBarcode, barcodeList).exists()){
+            throw new BusinessException(400, "生成的馆藏编码与已有副本冲突");
+        }
+        boolean success = saveBatch(copies);
+        log.info("管理员[{}]为图书《{}》(ISBN:{})批量新增{}个副本{}", StpUtil.getLoginIdAsLong(), book.getTitle(), book.getIsbn(), quantity, success?"成功":"失败");
         return success;
     }
 

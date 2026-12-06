@@ -16,6 +16,11 @@ export function addBookCopy(data: Omit<BookCopy, 'id' | 'status'>): Promise<bool
   return request.post<boolean>('/book-copy', data)
 }
 
+// 批量新增副本：POST /api/book-copy/add-batch
+export function addBookCopiesBatch(data: { bookId: number; quantity: number }): Promise<boolean> {
+  return request.post<boolean>('/book-copy/add-batch', data)
+}
+
 // 修改图书副本：PUT /api/book-copy
 export function updateBookCopy(data: Partial<Omit<BookCopy, 'id'>> & Pick<BookCopy, 'id'>): Promise<boolean> {
   return request.put<boolean>('/book-copy', data)

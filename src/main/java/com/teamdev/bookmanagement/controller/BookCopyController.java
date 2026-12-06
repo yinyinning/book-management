@@ -2,6 +2,7 @@ package com.teamdev.bookmanagement.controller;
 
 import cn.dev33.satoken.annotation.SaCheckRole;
 import com.teamdev.bookmanagement.common.Result;
+import com.teamdev.bookmanagement.dto.request.AddBookCopiesBatchRequest;
 import com.teamdev.bookmanagement.dto.request.AddBookCopyRequest;
 import com.teamdev.bookmanagement.dto.request.UpdateBookCopyRequest;
 import com.teamdev.bookmanagement.entity.BookCopy;
@@ -44,6 +45,13 @@ public class BookCopyController {
     @SaCheckRole("admin")
     public Result<Boolean> add(@Valid @RequestBody AddBookCopyRequest addBookCopyRequest) {
         return Result.success(bookCopyService.addBookCopy(addBookCopyRequest));
+    }
+
+    /** 批量新增副本:POST /api/book-copy/add-batch,body 传 {bookId, quantity} */
+    @PostMapping("/add-batch")
+    @SaCheckRole("admin")
+    public Result<Boolean> addBatch(@Valid @RequestBody AddBookCopiesBatchRequest request) {
+        return Result.success(bookCopyService.addBookCopiesBatch(request));
     }
 
     /** 修改副本:PUT /api/book-copy,body 传 JSON(必须带 id) */
