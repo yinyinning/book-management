@@ -31,6 +31,11 @@ export function addBook(data: Omit<Book, 'id' | 'types'>): Promise<number> {
   return request.post<number>('/book', data)
 }
 
+// 新增图书并批量创建副本：POST /api/book/add-with-copies
+export function addBookWithCopies(data: Omit<Book, 'id' | 'types'> & { quantity: number }): Promise<number> {
+  return request.post<number>('/book/add-with-copies', data)
+}
+
 // 修改图书：PUT /api/book
 export function updateBook(data: Omit<Book, 'types'>): Promise<boolean> {
   return request.put<boolean>('/book', data)

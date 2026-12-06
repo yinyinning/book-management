@@ -8,6 +8,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.teamdev.bookmanagement.common.BusinessException;
 import com.teamdev.bookmanagement.dto.request.AddBookRequest;
+import com.teamdev.bookmanagement.dto.request.AddBookWithCopiesRequest;
 import com.teamdev.bookmanagement.dto.request.UpdateBookRequest;
 import com.teamdev.bookmanagement.dto.response.BookBorrowStat;
 import com.teamdev.bookmanagement.dto.response.BookResponse;
@@ -23,6 +24,8 @@ import lombok.extern.slf4j.Slf4j;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -168,6 +171,35 @@ public class BookServiceImpl extends ServiceImpl<BookMapper, Book> implements Bo
                 StpUtil.getLoginIdAsLong(),addBookRequest.getTitle(),addBookRequest.getIsbn(),success?"成功":"失败");
         stringRedisTemplate.delete(BOOK_LIST_KEY);
         return success ? book.getId() : null;
+    }
+
+    @Override
+    @Transactional
+    public Long addBookWithCopies(AddBookWithCopiesRequest request){
+        if (lambdaQuery().eq(Book::getIsbn,request.getIsbn()).exists()){
+            throw new BusinessException(400,"ISBN已存在");
+        }
+        Book book = Book.builder().author(request.getAuthor()).publisher(request.getPublisher()).title(request.getTitle()).isbn(request.getIsbn()).build();
+        boolean success=save(book);
+        if(!success){
+            throw new BusinessException(500,"新增图书失败");
+        }
+        Long bookId=book.getId();
+        int quantity = request.getQuantity()==null ? 1 : request.getQuantity();
+        List<BookCopy> copies=new ArrayList<>();
+        for (int i=1;i<=quantity;i++){
+            copies.add(BookCopy.builder().bookId(bookId).barcode(request.getIsbn()+"-"+String.format("%03d",i)).status(0).build());
+        }
+        List<String> barcodeList=copies.stream().map(BookCopy::getBarcode).toList();
+        if (new LambdaQueryChainWrapper<>(bookCopyMapper).in(BookCopy::getBarcode,barcodeList).exists()){
+            throw new BusinessException(400,"生成的馆藏编码与已有副本冲突");
+        }
+        for (BookCopy copy : copies){
+            bookCopyMapper.insert(copy);
+        }
+        stringRedisTemplate.delete(BOOK_LIST_KEY);
+        log.info("管理员[{}]新增图书《{}》(ISBN:{})并创建{}个副本{}",StpUtil.getLoginIdAsLong(),request.getTitle(),request.getIsbn(),quantity,success?"成功":"失败");
+        return bookId;
     }
 
     @Override

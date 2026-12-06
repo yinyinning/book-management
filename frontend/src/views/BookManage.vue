@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { ref, onMounted } from 'vue'
-    import { listBooks, addBook,updateBook,deleteBook, getAllTypes, addBookTypes, resetBookTypes } from '@/services/book'
+    import { listBooks, addBookWithCopies,updateBook,deleteBook, getAllTypes, addBookTypes, resetBookTypes } from '@/services/book'
     import { type BookType, type Book } from '@/models/book'
     import { Plus } from '@element-plus/icons-vue'
     import { addBookCopy } from '@/services/bookCopy'
@@ -35,10 +35,12 @@
     const selectedTypeIds=ref<number[]>([])
     const currentBook=ref<Book | null>(null)
     const barcode=ref('')
+    const quantity=ref(1)
 
     // 打开新增对话框：先清空表单，再显示
     function openAdd() {
       form.value = { isbn: '', title: '', author: '', publisher: '' }
+      quantity.value = 1
       dialogVisible.value = true
       editId.value = null
       currentBook.value=null
@@ -100,7 +102,7 @@
     // 提交新增：调 addBook，成功后提示、关对话框、刷新列表
     async function submitAdd() {
       if(editId.value === null){
-      await addBook(form.value)
+      await addBookWithCopies({ ...form.value, quantity: quantity.value })
       ElMessage.success('新增成功')
       dialogVisible.value = false
       await load()}
@@ -169,6 +171,9 @@
         </el-form-item>
         <el-form-item label="出版社">
           <el-input v-model="form.publisher" />
+        </el-form-item>
+        <el-form-item label="副本数量" v-if="editId === null">
+          <el-input-number v-model="quantity" :min="1" :max="100" />
         </el-form-item>
         <el-form-item v-if="editId!==null">
           <el-button type="warning" @click="openResetTypeDialog">重置分类</el-button>

@@ -3,6 +3,7 @@ package com.teamdev.bookmanagement.controller;
 import cn.dev33.satoken.annotation.SaCheckRole;
 import com.teamdev.bookmanagement.common.Result;
 import com.teamdev.bookmanagement.dto.request.AddBookRequest;
+import com.teamdev.bookmanagement.dto.request.AddBookWithCopiesRequest;
 import com.teamdev.bookmanagement.dto.request.UpdateBookRequest;
 import com.teamdev.bookmanagement.dto.response.BookResponse;
 import com.teamdev.bookmanagement.dto.response.PageResponse;
@@ -57,6 +58,13 @@ public class BookController {
     @SaCheckRole("admin")
     public Result<Long> add(@Valid @RequestBody AddBookRequest addBookRequest) {
         return Result.success(bookService.addBook(addBookRequest));
+    }
+
+    /** 新增图书并批量创建副本:POST /api/book/add-with-copies */
+    @PostMapping("/add-with-copies")
+    @SaCheckRole("admin")
+    public Result<Long> addWithCopies(@Valid @RequestBody AddBookWithCopiesRequest request) {
+        return Result.success(bookService.addBookWithCopies(request));
     }
 
     /** 修改书:PUT /api/book,body 传 JSON(必须带 id) */
