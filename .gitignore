@@ -30,3 +30,6 @@ src/main/resources/static/index.html
 src/main/resources/static/assets/
 src/main/resources/static/favicon.svg
 src/main/resources/static/icons.svg
+
+# 视频等媒体文件(误放入项目的,不提交)
+*.mp4
