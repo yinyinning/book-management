@@ -1,9 +1,9 @@
 <script setup lang="ts">
     import { ref, onMounted } from 'vue'
-    import { listBooks, addBook,updateBook,deleteBook, getAllTypes, addBookTypes, resetBookTypes } from '@/services/book'
+    import { listBooks, addBookWithCopies,updateBook,deleteBook, getAllTypes, addBookTypes, resetBookTypes } from '@/services/book'
     import { type BookType, type Book } from '@/models/book'
     import { Plus } from '@element-plus/icons-vue'
-    import { addBookCopy } from '@/services/bookCopy'
+    import { addBookCopiesBatch } from '@/services/bookCopy'
 
     // 图书列表（响应式数据，初始为空数组）
     const books = ref<Book[]>([])
@@ -34,11 +34,13 @@
     const allTypes=ref<BookType[]>([])
     const selectedTypeIds=ref<number[]>([])
     const currentBook=ref<Book | null>(null)
-    const barcode=ref('')
+    const copyQuantity=ref(1)
+    const quantity=ref(1)
 
     // 打开新增对话框：先清空表单，再显示
     function openAdd() {
       form.value = { isbn: '', title: '', author: '', publisher: '' }
+      quantity.value = 1
       dialogVisible.value = true
       editId.value = null
       currentBook.value=null
@@ -67,7 +69,7 @@
     }
 
     function openAddCopy(book: Book) {
-      barcode.value=''
+      copyQuantity.value=1
       currentBook.value=book
       addCopyDialogVisible.value=true
     }
@@ -91,16 +93,15 @@
     }
 
     async function submitAddCopy() {
-      if(!barcode.value.trim) return
-      await addBookCopy({ bookId: currentBook.value!.id, barcode: barcode.value})
+      await addBookCopiesBatch({ bookId: currentBook.value!.id, quantity: copyQuantity.value })
       ElMessage.success('新增副本成功')
-      barcode.value=''
+      copyQuantity.value=1
     }
 
     // 提交新增：调 addBook，成功后提示、关对话框、刷新列表
     async function submitAdd() {
       if(editId.value === null){
-      await addBook(form.value)
+      await addBookWithCopies({ ...form.value, quantity: quantity.value })
       ElMessage.success('新增成功')
       dialogVisible.value = false
       await load()}
@@ -170,6 +171,9 @@
         <el-form-item label="出版社">
           <el-input v-model="form.publisher" />
         </el-form-item>
+        <el-form-item label="副本数量" v-if="editId === null">
+          <el-input-number v-model="quantity" :min="1" :max="100" />
+        </el-form-item>
         <el-form-item v-if="editId!==null">
           <el-button type="warning" @click="openResetTypeDialog">重置分类</el-button>
         </el-form-item>
@@ -206,8 +210,8 @@
         <el-form-item label="图书">
           <el-input :model-value="currentBook?.title" disabled />
         </el-form-item>
-        <el-form-item label="馆藏编码">
-          <el-input v-model="barcode" placeholder="请输入馆藏编码" />
+        <el-form-item label="副本数量">
+          <el-input-number v-model="copyQuantity" :min="1" :max="100" />
         </el-form-item>
       </el-form>
       <template #footer>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { ref, onMounted } from 'vue'
-    import { listBookCopies, addBookCopy, updateBookCopy, deleteBookCopy } from '@/services/bookCopy'
+    import { listBookCopies, addBookCopiesBatch, updateBookCopy, deleteBookCopy } from '@/services/bookCopy'
     import type { BookCopy } from '@/models/bookCopy'
 
     // 图书副本列表（响应式数据，初始为空数组）
@@ -16,6 +16,7 @@
       barcode: '',
       status: 0
     })
+    const quantity=ref(1)
 
     // 副本状态码 → 中文（0=在馆，1=借出，2=损坏）
     function statusText(status: number): string {
@@ -36,6 +37,7 @@
     // 打开新增对话框：先清空表单，再显示
     function openAdd() {
       form.value = { bookId:0,barcode: '', status: 0 }
+      quantity.value = 1
       dialogVisible.value = true
       editId.value = null
     }
@@ -49,7 +51,7 @@
     // 提交新增：调 addBookCopy，成功后提示、关对话框、刷新列表
     async function submitAdd() {
       if(editId.value === null){
-        await addBookCopy({ bookId: form.value.bookId, barcode: form.value.barcode })
+        await addBookCopiesBatch({ bookId: form.value.bookId, quantity: quantity.value })
         ElMessage.success('新增成功')
       } else {
         await updateBookCopy({ id: editId.value, bookId: form.value.bookId, barcode: form.value.barcode, status: form.value.status })
@@ -124,7 +126,10 @@
         <el-form-item label="BOOKID">
           <el-input-number v-model="form.bookId" :min="1" />
         </el-form-item>
-        <el-form-item label="条码">
+        <el-form-item label="副本数量" v-if="editId === null">
+          <el-input-number v-model="quantity" :min="1" :max="100" />
+        </el-form-item>
+        <el-form-item label="条码" v-if="editId !== null">
           <el-input v-model="form.barcode" />
         </el-form-item>
         <el-form-item label="状态" v-if="editId !== null">

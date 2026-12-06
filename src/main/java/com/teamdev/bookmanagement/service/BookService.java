@@ -2,6 +2,7 @@ package com.teamdev.bookmanagement.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.teamdev.bookmanagement.dto.request.AddBookRequest;
+import com.teamdev.bookmanagement.dto.request.AddBookWithCopiesRequest;
 import com.teamdev.bookmanagement.dto.request.UpdateBookRequest;
 import com.teamdev.bookmanagement.dto.response.BookResponse;
 import com.teamdev.bookmanagement.dto.response.PageResponse;
@@ -15,6 +16,7 @@ public interface BookService extends IService<Book> {
     List<BookResponse> listHotBooks(Integer limit);
     List<BookResponse> listLatestBooks(Integer limit);
     Long addBook(AddBookRequest addBookRequest);
+    Long addBookWithCopies(AddBookWithCopiesRequest request);
     Boolean updateBook(UpdateBookRequest updateBookRequest);
     Boolean deleteBook(Long id);
     PageResponse<BookResponse> search(String keyword,Integer pageNum,Integer pageSize);
