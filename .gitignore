@@ -24,3 +24,9 @@ hs_err_pid*
 replay_pid*
 target/
 .idea/
+
+# 前端构建产物(打包时从 frontend/dist 拷入,不提交)
+src/main/resources/static/index.html
+src/main/resources/static/assets/
+src/main/resources/static/favicon.svg
+src/main/resources/static/icons.svg
