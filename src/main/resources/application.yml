@@ -5,26 +5,26 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     # allowPublicKeyRetrieval=true 是 MySQL 8 用 caching_sha2_password 时必需的
-    url: jdbc:mysql://202.194.14.120:3306/java_2_08?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: java_2_08
-    password: "JavaP208@"
+    url: jdbc:mysql://:3306/java_2_08?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: 
+    password: 
   data:
     redis:
-      host: 202.194.14.120
-      port: 6379
-      database: 0
-      password: teach2026
+      host: 
+      port: 
+      database: 
+      password: 
   mail:
-    host: smtp.qq.com
-    port: 465
-    username: zhuyinning7892@qq.com
-    password: ihqfwbrshknfceba
+    host: 
+    port: 
+    username: 
+    password: 
     properties:
       mail:
         smtp:
-          auth: true
+          auth: 
           ssl:
-            enable: true
+            enable: 
   servlet:
     multipart:
       max-file-size: 4MB
